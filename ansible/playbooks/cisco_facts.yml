@@ -1,0 +1,8 @@
+---
+- name: Gather Cisco facts
+  hosts: cisco
+  gather_facts: false
+  tasks:
+    - name: Gather IOS facts
+      cisco.ios.ios_facts:
+        gather_subset: [min, interfaces, config]

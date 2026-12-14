@@ -57,3 +57,15 @@ def test_dashboard(tmp_path, monkeypatch):
         assert not app.exception
         assert app.metric[3].value == expected
     assert len(app.selectbox) == 2
+
+
+def test_portal(tmp_path, monkeypatch):
+    monkeypatch.delenv("CMDB_URL", raising=False)
+    monkeypatch.setenv("AUDIT_DIR", str(tmp_path))
+    app = AppTest.from_file(
+        str(Path(__file__).resolve().parents[1] / "frontend/Home.py"),
+        default_timeout=15,
+    ).run()
+    app.radio[0].set_value("CMDB 配置巡检").run()
+    assert not app.exception
+    assert app.button[0].label == "下发采集任务"

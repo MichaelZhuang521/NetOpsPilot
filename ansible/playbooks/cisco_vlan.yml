@@ -1,0 +1,15 @@
+---
+- name: Configure a VLAN on Cisco IOS devices
+  hosts: cisco
+  gather_facts: false
+  vars:
+    vlan_id: 100
+    vlan_name: USERS
+  tasks:
+    - name: Ensure VLAN exists
+      cisco.ios.ios_vlans:
+        config:
+          - vlan_id: "{{ vlan_id }}"
+            name: "{{ vlan_name }}"
+            state: active
+        state: merged

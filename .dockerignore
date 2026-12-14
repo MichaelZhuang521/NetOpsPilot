@@ -1,0 +1,6 @@
+.git
+.env
+.venv
+.audit
+*.db
+.streamlit/secrets.toml

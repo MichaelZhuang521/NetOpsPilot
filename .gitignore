@@ -7,3 +7,7 @@ inventory*
 .audit/
 *.db
 .streamlit/secrets.toml
+*.py[cod]
+reports/*
+!.gitkeep
+.DS_Store
