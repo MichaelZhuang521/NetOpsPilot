@@ -1,0 +1,4 @@
+GigabitEthernet1/0/1 is up, line protocol is up
+  Hardware is Gigabit Ethernet, address is 0011.2233.4455
+GigabitEthernet1/0/2 is down, line protocol is down
+  Hardware is Gigabit Ethernet, address is 0011.2233.4466
