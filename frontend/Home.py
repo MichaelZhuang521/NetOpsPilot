@@ -5,12 +5,20 @@ st.set_page_config(page_title="NetOpsPilot",page_icon="🌐",layout="wide")
 st.title("🌐 NetOpsPilot")
 st.caption("Enterprise Network Automation & Migration Platform")
 API=st.sidebar.text_input("API URL", "http://localhost:8000")
-page=st.sidebar.radio("Module",["Overview","Cisco Discovery","ASA → Palo Alto Migration","Configuration Provisioning"])
+page=st.sidebar.radio("Module",["Overview","CMDB 配置巡检","Cisco Discovery","ASA → Palo Alto Migration","Configuration Provisioning"])
 if page=="Overview":
     st.subheader("Automation control center")
-    a,b,c=st.columns(3); a.metric("Core modules","3"); b.metric("Automation engine","Netmiko + Ansible"); c.metric("Write mode","Disabled by default")
+    a,b,c=st.columns(3); a.metric("Core modules","4"); b.metric("Automation engine","Netmiko + Ansible"); c.metric("Write mode","Disabled by default")
     st.info("Start with sample configs and lab devices. Production changes require explicit approval and ALLOW_DEVICE_WRITES=true.")
     st.markdown("**Platform flow:** Inventory → Discovery → Analysis → Migration / Provisioning → Audit")
+elif page=="CMDB 配置巡检":
+    import sys
+    from pathlib import Path
+    root = str(Path(__file__).resolve().parents[1])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from pilot.view import render
+    render()
 elif page=="Cisco Discovery":
     st.subheader("Cisco device discovery")
     host=st.text_input("Device IP / hostname"); dtype=st.selectbox("Platform",["cisco_ios","cisco_xe","cisco_asa"])

@@ -84,3 +84,46 @@ Designed and implemented a modular network automation platform integrating Netmi
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## CMDB 配置巡检分支
+
+在 frontend/Home.py 侧栏选择「CMDB 配置巡检」，也可按下文单独启动。巡检在 Streamlit 进程中运行。
+
+Python 3.12，单机实验版。启动后默认使用四台模拟设备，点击两次“下发采集任务”即可查看首次基线和第二次的 HTML 差异。演示模式不建立 SSH 连接。
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt pytest
+python -m pytest -q
+python -m streamlit run dashboard.py --server.address 127.0.0.1
+```
+
+### 对接 CMDB
+
+通过受控的运行环境注入 SQLAlchemy 连接串 CMDB_URL，例如 sqlite:////srv/netops/cmdb.db。PostgreSQL 可使用 postgresql+psycopg 驱动，另装 psycopg[binary]。连接账号只需读取 devices 表或视图。已有表可参照下面的映射（按实际字段调整）。
+
+```sql
+CREATE VIEW devices AS
+SELECT asset_id AS id, management_ip AS host, login_user AS username,
+       login_password AS password, platform AS device_type
+FROM network_assets;
+```
+
+id 应为唯一稳定的整数或字符串。列表只读取 id、host、device_type。执行时按 id 读取账号密码，核对地址和平台后以 SSH 22 连接。仅使用可信资产源，提前核验并登记运行用户的 known_hosts，使用具有查看配置权限的只读账号。当前要求视图可返回可用密码，尚未接入密码保险库。不要将凭据提交到 Git。
+
+| device_type（忽略大小写） | 巡检范围 |
+| --- | --- |
+| Cisco / cisco_ios、cisco_nxos、cisco_asa | running-config |
+| Juniper / juniper_junos | Junos set 格式 |
+| Palo Alto / paloalto_panos | PAN-OS running |
+| Fortinet / FortiGate | FortiOS full-configuration |
+
+在 pilot/audit.py 中维护命令模板。未知类型不可下发。FortiOS 需预先允许完整输出，驱动跳过全局分页修改。分页和错误识别仅覆盖常见文本，需人工核验输出完整性、权限和虚拟系统范围。
+
+### 存储与运行边界
+
+- 设置 AUDIT_DIR 指向受保护的持久化目录（默认 .audit），演示和 CMDB 分别写入 demo 和 live。每个 CMDB 使用独立目录。history.db 保存批次、UTC 时间、状态和文件引用，每次采集创建独立子目录，包含 inspect.cli、成功时的 running.txt 和有基线时的 diff.html。
+- 页面按顺序执行，显示当前设备和完成比例。刷新后可按批次查询已入库结果。没有后台队列或中断续跑。按设备 ID、地址和平台比较最近两次成功输出，忽略行尾换行差别，绿色新增、红色删除。保留历史文件以便追溯。
+- 原始配置和报告可能包含敏感信息。仅限本机可信用户，未提供登录、静态加密或自动清理。使用权限为 0700 的专用目录和加密存储，限制备份和报告访问。切勿公开部署。
+- 上轮的 pilot/ios.py 与 ntp.yml 为独立实验工具，未接入巡检页面。Ansible 另需 ansible-core、cisco.ios 和 ansible.netcommon。未做设备实测。CI 仅运行离线测试，不能证明厂商兼容性。

@@ -1,0 +1,29 @@
+- name: Add an IOS NTP server
+  hosts: ios
+  gather_facts: false
+  serial: 1
+  any_errors_fatal: true
+  connection: ansible.netcommon.network_cli
+  vars:
+    ansible_network_os: cisco.ios.ios
+  tasks:
+    - name: Validate with the controller's NetOpsPilot installation
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - -c
+          - "import sys; from pilot.ios import plan; print(plan(sys.argv[1]))"
+          - "{{ ntp_server }}"
+        chdir: "{{ playbook_dir }}"
+      delegate_to: localhost
+      check_mode: false
+      changed_when: false
+      register: validated
+    - name: Show proposed command
+      ansible.builtin.debug:
+        var: validated.stdout
+    - name: Update running configuration only
+      cisco.ios.ios_config:
+        lines:
+          - "{{ validated.stdout }}"
+      when: (apply_changes | default(false) | bool) or ansible_check_mode

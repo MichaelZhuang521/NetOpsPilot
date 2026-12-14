@@ -1,7 +1,12 @@
-.env
 .venv/
 __pycache__/
 .pytest_cache/
+.env
+inventory*
+
+.audit/
+*.db
+.streamlit/secrets.toml
 *.py[cod]
 reports/*
 !.gitkeep
