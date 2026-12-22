@@ -2,6 +2,45 @@
 
 Design a regional AWS network in NetOpsPilot. The browser, FastAPI and CLI use the same Pydantic schema and deterministic Terraform JSON compiler. Preview needs no credentials. Each profile describes a **new** VPC. Do not point this tool at the state of the older hybrid cloud lab.
 
+
+## Locate a resource
+
+Open the [54-type resource index](RESOURCES.md) or select **AWS Network Studio → hybrid** and search for `aws_route.app_b_vpn`. The definition in [routing](networking/routing.py) writes the resource. The request in [VPN](networking/vpn.py) supplies the destination prefix and gateway. The explorer shows the generated block and exports filtered JSON. Links follow main, so use a matching checkout.
+
+| Area | Source |
+|---|---|
+| VPC, addressing, hybrid and private connectivity | [Networking](networking/) |
+| ACLs, groups, inspection and WAF | [Security](security/) |
+| Aliases and forwarding | [DNS](dns/) |
+| Targets and listeners | [Load balancing](load_balancing/) |
+| Distribution and acceleration | [Edge](edge/) |
+| S3 traffic logging | [Monitoring](monitoring/) |
+| Prefix ownership | [IPAM](ipam/) |
+
+Use GET /api/v1/aws/catalog for profile counts and POST /api/v1/aws/inventory with a network specification for addresses and source links. Both work offline. The compiler shares one schema, validation layer and API across modules.
+
+```bash
+python -m app.aws_network catalog
+python -m app.aws_network inventory hybrid
+terraform -chdir="$HOME/pilot-sydney" show -json | python -m app.aws_network compare network.json --state -
+```
+
+Compare reads Terraform state JSON locally and prints address sets. It ignores data sources and does not compare attributes. Module prefixes and instance keys must match exactly. Treat state, addresses and output as sensitive. Never upload a state file to the API.
+
+### Optional read-only discovery
+
+Install boto3 in the local virtual environment. Configure short-lived credentials and a specification with the owning account and region. Run only for a VPC you administer.
+
+```bash
+python -m app.aws_network discover network.json --vpc-id vpc-0123456789abcdef0
+```
+
+The CLI checks STS caller identity and VPC ownership before continuing with paginated EC2 reads. It returns resource IDs for the VPC, subnets, route tables, ACLs, security groups, internet gateways, NAT gateways and endpoints. This includes unmanaged resources. It does not import resources or modify state. See [the fixed read operations](discovery.py) when preparing least-privilege credentials.
+
+### Maintaining the index
+
+Run `python -m app.aws_network.catalog > app/aws_network/RESOURCES.md` after moving a resource definition. Use CPython 3.12 for source tracing. Run `python -m pytest -q tests/test_aws_catalog.py tests/test_aws_network.py labs/test_portfolio.py`. Inspect address changes before updating the four configuration fingerprints. A renamed address can cause replacement.
+
 ## Try it locally
 
 From the repository root, install the root requirements in a Python 3.12 virtual environment and run `streamlit run frontend/Home.py`. Select **AWS Network Studio**. Edit the JSON and inspect the subnet table, routes and warnings. Download network.json to preserve editable input. main.tf.json is the generated deployment configuration. Never paste credentials into the editor.

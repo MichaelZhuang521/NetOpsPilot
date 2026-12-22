@@ -1,3 +1,4 @@
+from app.aws_network.catalog import catalog, inventory
 from app.aws_network.compiler import build as build_aws_network
 from app.aws_network.model import NetworkSpec
 from app.aws_network.examples import EXAMPLES
@@ -76,3 +77,13 @@ def aws_examples():
 @app.post("/api/v1/aws/preview")
 def aws_preview(spec: NetworkSpec):
     return build_aws_network(spec)
+
+
+@app.get("/api/v1/aws/catalog")
+def aws_catalog():
+    return catalog()
+
+
+@app.post("/api/v1/aws/inventory")
+def aws_inventory(spec: NetworkSpec):
+    return inventory(spec)

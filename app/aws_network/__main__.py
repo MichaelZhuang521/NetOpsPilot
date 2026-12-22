@@ -8,7 +8,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+from .catalog import catalog, inventory
 from .compiler import build
+from .discovery import compare, discover
 from .examples import EXAMPLES
 from .model import NetworkSpec
 
@@ -83,18 +85,57 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument(
         "mode",
-        choices=["example", "preview", "export", "validate", "plan", "drift", "apply"],
+        choices=[
+            "inventory",
+            "catalog",
+            "compare",
+            "discover",
+            "example",
+            "preview",
+            "export",
+            "validate",
+            "plan",
+            "drift",
+            "apply",
+        ],
     )
-    p.add_argument("source", help="Example name or path to JSON specification")
+    p.add_argument("--vpc-id")
+    p.add_argument("--state", help="Terraform show JSON file or - for stdin")
+    p.add_argument(
+        "source", nargs="?", help="Example name or path to JSON specification"
+    )
     p.add_argument("--workdir")
     p.add_argument("--approve-sha256")
     args = p.parse_args()
     os.umask(0o077)
+    if args.mode == "catalog":
+        print(json.dumps(catalog(), indent=2))
+        return
+    if not args.source:
+        p.error("Provide an example name or network.json")
     spec = NetworkSpec.model_validate(
         EXAMPLES[args.source]
         if args.source in EXAMPLES
         else json.loads(Path(args.source).read_text())
     )
+    if args.mode == "discover":
+        if not args.vpc_id:
+            p.error("Supply --vpc-id")
+        print(json.dumps(discover(spec, args.vpc_id), indent=2))
+        return
+    if args.mode == "inventory":
+        print(json.dumps(inventory(spec), indent=2))
+        return
+    if args.mode == "compare":
+        if not args.state:
+            p.error("Supply --state PATH or --state -")
+        snapshot = (
+            json.load(sys.stdin)
+            if args.state == "-"
+            else json.loads(Path(args.state).read_text())
+        )
+        print(json.dumps(compare(spec, snapshot), indent=2))
+        return
     report = build(spec)
     if args.mode in ("example", "preview", "export"):
         print(

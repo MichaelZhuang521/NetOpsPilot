@@ -2,6 +2,7 @@ import json
 
 import streamlit as st
 
+from .catalog import inventory
 from .compiler import build
 from .examples import EXAMPLES
 from .model import NetworkSpec
@@ -59,3 +60,43 @@ def render():
         st.json(resources["aws_route"])
     with st.expander("Terraform"):
         st.json(tf)
+    st.subheader("Resource explorer · 资源定位")
+    rows = inventory(spec)
+    query = (
+        st.text_input(
+            "筛选资源地址或模块路径",
+            key="aws_filter",
+            placeholder="aws_route · vpn.py · nat_gateway",
+        )
+        .strip()
+        .lower()
+    )
+    matches = [
+        r
+        for r in rows
+        if any(query in r[k].lower() for k in ("address", "source", "requested_by"))
+    ]
+    st.caption(f"{len(matches)} / {len(rows)} 个配置实例 · 点击链接查看 GitHub 源码")
+    if matches:
+        st.dataframe(
+            matches,
+            hide_index=True,
+            column_order=["address", "source", "code", "requested_by", "feature"],
+            column_config={
+                "code": st.column_config.LinkColumn("定义", display_text="源码"),
+                "feature": st.column_config.LinkColumn("触发位置", display_text="源码"),
+            },
+        )
+        address = st.selectbox(
+            "查看单个 Terraform 配置块", [r["address"] for r in matches]
+        )
+        kind, key = address.split(".", 1)
+        st.json(resources[kind][key])
+        st.download_button(
+            "Download filtered inventory",
+            json.dumps(matches, indent=2),
+            "resources.json",
+            "application/json",
+        )
+    else:
+        st.info("当前方案没有匹配项，请更换关键词或切换 Design。")
