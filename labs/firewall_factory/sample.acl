@@ -1,0 +1,2 @@
+access-list OFFICE extended permit tcp host 192.0.2.10 host 198.51.100.22 eq 443
+access-list OFFICE extended deny udp host 192.0.2.11 host 198.51.100.23 eq 53

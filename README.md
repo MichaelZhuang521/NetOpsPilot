@@ -1,5 +1,28 @@
 # NetOpsPilot
 
+## Australian network engineering portfolio
+
+Start from the repository root with Python 3.10+ and synthetic data. No account, cloud spend or device access required.
+
+```bash
+python -m unittest labs.test_portfolio -v
+python -m labs.review
+```
+
+| Project | Demonstration |
+|---|---|
+| [NetOpsPilot Enterprise](labs/review.py) | Combine the following four checks in a reproducible offline change record |
+| [Australian Enterprise Hybrid Cloud](labs/hybrid_cloud/) | Generate Terraform JSON for two isolated networks and a separate BGP design register |
+| [Firewall Migration Factory](labs/firewall_factory/) | Translate ordered host rules into review worksheets |
+| [Network Digital Twin](labs/digital_twin/) | Find single-link failures and export a Containerlab topology |
+| [Australian Network Compliance](labs/au_compliance/) | Trace six local IOS configuration indicators to evidence lines |
+
+**Expected result** AWAITING_REVIEW. This is a lab gate only. Keep private inputs and reports outside the repository.
+
+**Engineering pack** [HLD](docs/engineering/HLD.md) · [LLD](docs/engineering/LLD.md) · [MOP](docs/engineering/MOP.md) · [RFC](docs/engineering/RFC.md) · [RCA](docs/engineering/RCA.md) · [SOP](docs/engineering/SOP.md) · [Rollback](docs/engineering/Rollback-Plan.md) · [Tests](docs/engineering/Test-Plan.md)
+
+## Platform overview
+
 **Enterprise Network Automation & Migration Platform** — Cisco discovery, Cisco ASA → Palo Alto migration, and policy-driven network provisioning.
 
 > Portfolio-grade reference implementation. Lab-first: device writes are disabled unless explicitly enabled, reviewed, and approved. Validate generated firewall policy against vendor documentation and a representative lab before production use.

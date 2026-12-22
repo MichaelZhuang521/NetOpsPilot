@@ -1,0 +1,1 @@
+{"nodes":["syd","core1","core2","mel","guest"],"links":[["syd","core1"],["syd","core2"],["mel","core1"],["mel","core2"]],"intents":[["syd","mel","resilient"],["guest","syd","isolated"]]}
