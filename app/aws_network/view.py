@@ -6,6 +6,7 @@ from .catalog import inventory
 from .compiler import build
 from .examples import EXAMPLES
 from .model import NetworkSpec
+from .topology import topology, route_table, lookup, to_dot
 
 
 def render():
@@ -60,6 +61,26 @@ def render():
         st.json(resources["aws_route"])
     with st.expander("Terraform"):
         st.json(tf)
+    st.subheader("Network topology · 设计拓扑")
+    graph = topology(spec)
+    st.caption("Terraform 资源依赖关系，不代表实际网络流量路径。")
+    with st.expander("Dependency graph"):
+        show_all = st.checkbox("Show all resource types", key="aws_topology_all")
+        st.graphviz_chart(to_dot(graph, network_only=not show_all))
+        st.download_button("Download topology JSON", json.dumps(graph, indent=2),
+                           "topology.json", "application/json")
+        st.download_button("Download Graphviz DOT", to_dot(graph, network_only=False),
+                           "topology.dot", "text/vnd.graphviz")
+    with st.expander("Route diagnostics · 路由诊断"):
+        st.caption("仅分析生成的 VPC 路由表；不验证安全策略或端到端连通性。")
+        st.dataframe(route_table(spec), hide_index=True)
+        source = st.selectbox("Source subnet", list(resources["aws_subnet"]), key="aws_route_source")
+        destination = st.text_input("Destination IP", "10.1.1.53", key="aws_route_dest")
+        if destination:
+            try:
+                st.json(lookup(spec, source, destination))
+            except ValueError as error:
+                st.warning(str(error))
     st.subheader("Resource explorer · 资源定位")
     rows = inventory(spec)
     query = (

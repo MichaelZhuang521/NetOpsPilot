@@ -13,6 +13,7 @@ from .compiler import build
 from .discovery import compare, discover
 from .examples import EXAMPLES
 from .model import NetworkSpec
+from .topology import topology, route_table, lookup, to_dot
 
 
 def command(folder, *args, capture=False):
@@ -87,6 +88,9 @@ def main():
         "mode",
         choices=[
             "inventory",
+            "topology",
+            "routes",
+            "route-lookup",
             "catalog",
             "compare",
             "discover",
@@ -100,6 +104,9 @@ def main():
         ],
     )
     p.add_argument("--vpc-id")
+    p.add_argument("--dot", action="store_true", help="Export topology as Graphviz DOT")
+    p.add_argument("--subnet", help="Source subnet key for route lookup")
+    p.add_argument("--destination", help="Destination IP for route lookup")
     p.add_argument("--state", help="Terraform show JSON file or - for stdin")
     p.add_argument(
         "source", nargs="?", help="Example name or path to JSON specification"
@@ -122,6 +129,18 @@ def main():
         if not args.vpc_id:
             p.error("Supply --vpc-id")
         print(json.dumps(discover(spec, args.vpc_id), indent=2))
+        return
+    if args.mode == "topology":
+        graph = topology(spec)
+        print(to_dot(graph, network_only=False) if args.dot else json.dumps(graph, indent=2))
+        return
+    if args.mode == "routes":
+        print(json.dumps(route_table(spec), indent=2))
+        return
+    if args.mode == "route-lookup":
+        if not args.subnet or not args.destination:
+            p.error("Supply --subnet and --destination")
+        print(json.dumps(lookup(spec, args.subnet, args.destination), indent=2))
         return
     if args.mode == "inventory":
         print(json.dumps(inventory(spec), indent=2))

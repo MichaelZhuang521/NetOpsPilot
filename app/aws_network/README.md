@@ -103,3 +103,41 @@ Use `python -m app.aws_network drift network.json --workdir "$HOME/pilot-sydney"
 
 Run `python -m pytest -q tests/test_aws_network.py labs/test_portfolio.py` with root requirements. The provider workflow validates all four profiles without cloud credentials. Unit tests use simulated execution for apply. No test certifies real AWS reachability. For unsupported resource types, export into a separately managed Terraform root, compose reviewed modules there and use its own lifecycle. The built-in CLI refuses additional Terraform files. Do not mix state owners.
 
+
+## Offline dependency topology and VPC route diagnostics
+
+Network Studio now includes an interactive dependency graph and route diagnostics.
+The graph is generated from the same Terraform JSON used for export, with a node
+for every managed block and an edge for each internal reference. By default it
+shows core VPC networking resources; select **Show all resource types** for the
+full dependency graph. Export JSON for machine processing or Graphviz DOT for
+engineering documentation. This is a design dependency graph: it is not a live
+AWS network map, and edge direction is not packet direction.
+
+Route diagnostics enumerate explicit VPC routes and the implicit IPv4 VPC-local
+route, then select the longest matching CIDR prefix for a chosen source subnet
+and destination IP. For example, in the hybrid design, `app_b` to `10.1.1.53`
+selects the transit gateway VPN route, while `8.8.8.8` selects the inspection
+endpoint. An isolated data subnet has no known internet route. Results are not
+end-to-end reachability tests: security groups, NACLs, firewall enforcement,
+provider-managed prefix lists, AWS-assigned IPv6 prefixes, remote route tables,
+BGP and resource status are outside this offline analysis.
+
+```bash
+python -m app.aws_network topology hybrid > topology.json
+python -m app.aws_network topology hybrid --dot > topology.dot
+python -m app.aws_network routes hybrid
+python -m app.aws_network route-lookup hybrid --subnet app_b --destination 10.1.1.53
+# Optional: use Graphviz locally to render the engineering diagram
+dot -Tsvg topology.dot -o topology.svg
+```
+
+REST endpoints (POST with a NetworkSpec JSON body):
+- `/api/v1/aws/topology`: graph nodes, edges and limitations.
+- `/api/v1/aws/routes`: normalized VPC route inventory.
+- `/api/v1/aws/route-lookup?subnet=app_b&destination=10.1.1.53`: matched route,
+  candidates and diagnostic limitations.
+
+These features require no credentials, never contact AWS, and do not modify the
+Terraform configuration or state. Validate actual routing and policy with
+authorized AWS diagnostics before production use.

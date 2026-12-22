@@ -161,3 +161,33 @@ id 应为唯一稳定的整数或字符串。列表只读取 id、host、device_
 - 页面按顺序执行，显示当前设备和完成比例。刷新后可按批次查询已入库结果。没有后台队列或中断续跑。按设备 ID、地址和平台比较最近两次成功输出，忽略行尾换行差别，绿色新增、红色删除。保留历史文件以便追溯。
 - 原始配置和报告可能包含敏感信息。仅限本机可信用户，未提供登录、静态加密或自动清理。使用权限为 0700 的专用目录和加密存储，限制备份和报告访问。切勿公开部署。
 - 上轮的 pilot/ios.py 与 ntp.yml 为独立实验工具，未接入巡检页面。Ansible 另需 ansible-core、cisco.ios 和 ansible.netcommon。未做设备实测。CI 仅运行离线测试，不能证明厂商兼容性。
+
+### AWS design topology and route diagnostics
+
+AWS Network Studio includes a Terraform dependency graph, downloadable JSON/DOT
+topology, and offline longest-prefix-match analysis of generated VPC routes.
+See the [AWS engineering guide](app/aws_network/README.md#offline-dependency-topology-and-vpc-route-diagnostics)
+for the CLI, API and limitations. No AWS account or cloud resources are needed.
+
+### Safe lab provisioning and health analysis
+
+The Cisco change planner validates typed inputs and rejects control characters
+and unknown parameters. IPv4 static route commands use IOS network-mask syntax.
+Live writes remain disabled by default. Before enabling them, configure an
+operator-controlled **APPROVAL_SECRET** of at least 32 characters and send
+`X-Approval-Secret` with approval and execution requests; the one-time approval
+token is consumed before SSH execution. A failed execution requires a fresh
+review after inspecting device state. These are lab safety controls, not a
+multi-user authentication or authorization system. Keep the service on a
+trusted management network and add proper identity, RBAC, TLS, SSH host-key
+verification, durable audit storage and rollback controls before production use.
+
+IOS/IOS-XE health reports now parse five-second, one-minute and five-minute CPU
+rates, interface traffic bandwidth and utilization, CRC and error counters,
+and recognizable IPv4 routing and neighbor entries. Unknown values remain
+unknown; configured bandwidth is not guaranteed to equal negotiated speed.
+
+To demonstrate these features without hardware, open **Cisco Discovery** in the
+Streamlit UI and click **Analyze demo snapshot**. It analyzes a synthetic IOS
+snapshot, displays interface metrics and findings, and exports a standalone
+HTML report. No SSH connection is opened.
