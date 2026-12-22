@@ -11,3 +11,10 @@ inventory*
 reports/*
 !.gitkeep
 .DS_Store
+
+.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars*
+crash.log
+.aws-network/

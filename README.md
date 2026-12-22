@@ -1,5 +1,16 @@
 # NetOpsPilot
 
+## [AWS Network Studio](app/aws_network/README.md)
+
+Design AWS networks with the Streamlit editor, FastAPI or CLI. Try four Sydney examples spanning VPC, hybrid connectivity, private access, load balancing, DNS, inspection and edge services. Preview and export run offline. Deployment is a separate local Terraform workflow with a saved plan and digest check.
+
+```bash
+python -m app.aws_network preview private
+python -m app.aws_network example hybrid
+```
+
+[Design guide and change procedure](app/aws_network/README.md) · [Tests](tests/test_aws_network.py) · [Provider validation](https://github.com/MichaelZhuang521/NetOpsPilot/actions/workflows/aws-network.yml)
+
 ## Australian network engineering portfolio
 
 Start from the repository root with Python 3.10+ and synthetic data. No account, cloud spend or device access required.

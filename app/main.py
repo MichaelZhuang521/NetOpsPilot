@@ -1,3 +1,6 @@
+from app.aws_network.compiler import build as build_aws_network
+from app.aws_network.model import NetworkSpec
+from app.aws_network.examples import EXAMPLES
 from fastapi import FastAPI, HTTPException
 from app.models.schemas import DiscoveryRequest, MigrationRequest, ChangeRequest, ApprovalRequest
 from app.services.device import collect_device, send_config
@@ -63,3 +66,13 @@ def execute(change_id: str, approval_token: str):
     except Exception as exc:
         plan.update({"status":"failed","execution":"failed","error":str(exc)})
         raise HTTPException(502,str(exc))
+
+
+@app.get("/api/v1/aws/examples")
+def aws_examples():
+    return {name: NetworkSpec(**spec).model_dump() for name, spec in EXAMPLES.items()}
+
+
+@app.post("/api/v1/aws/preview")
+def aws_preview(spec: NetworkSpec):
+    return build_aws_network(spec)
