@@ -86,6 +86,8 @@ class NetworkSpec(Strict):
     ] = Field(default=[], max_length=9)
     endpoints_service: bool = False
     transit: bool = False
+    transit_policy: Literal["default", "explicit_vpn"] = "default"
+    transit_blackholes: list[Network] = Field(default=[], max_length=16)
     share_with: Account | None = None
     peer: Peer | None = None
     vpn: VPN | None = None
@@ -116,6 +118,18 @@ class NetworkSpec(Strict):
                 raise ValueError("Remove duplicate entries")
         if (self.share_with or self.vpn or self.dx_gateway) and not self.transit:
             raise ValueError("Enable transit first")
+        if self.transit_policy == "explicit_vpn":
+            if not self.transit or not self.vpn or self.share_with or self.dx_gateway or self.ipv6:
+                raise ValueError("Explicit VPN transit policy requires IPv4 transit and VPN, without RAM sharing or Direct Connect")
+            remote = IPv4Network(self.vpn.remote)
+            blocks = [IPv4Network(prefix) for prefix in self.transit_blackholes]
+            if any(block == remote or not block.subnet_of(remote) for block in blocks):
+                raise ValueError("Each TGW blackhole must be a more-specific prefix inside the VPN remote network")
+            for index, block in enumerate(blocks):
+                if any(block.overlaps(other) for other in blocks[:index]):
+                    raise ValueError("TGW blackhole prefixes must not overlap")
+        elif self.transit_blackholes:
+            raise ValueError("TGW blackholes require the explicit_vpn transit policy")
         if self.share_with == self.account:
             raise ValueError("Share with a different account")
         if self.firewall and (self.nat != "per_az" or self.ipv6):

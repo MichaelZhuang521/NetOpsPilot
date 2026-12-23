@@ -47,6 +47,7 @@ def build(s: NetworkSpec, *, trace=None):
     peering.configure(s, add, vpc, route)
     tgw = transit_gateway.configure(s, add, vpc, apps)
     vpn.configure(s, add, tgw, route)
+    transit_gateway.explicit_vpn_policy(s, add, tgw)
     direct_connect.configure(s, add, tgw)
     route53.configure(s, add, vpc, apps, sg)
     listener.configure(s, add, vpc, apps, sg)
@@ -102,6 +103,8 @@ def build(s: NetworkSpec, *, trace=None):
         warnings.append(
             "VPN state contains sensitive tunnel material. Configure customer BGP separately."
         )
+    if s.transit_policy == "explicit_vpn":
+        warnings.append("Explicit TGW route policy controls workload-side IPv4 forwarding only. Verify VPN BGP, return routing and security policy independently.")
     if s.peer:
         warnings.append("Add the return route on the peer VPC.")
     return {

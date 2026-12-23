@@ -2,7 +2,7 @@
 
 ## [AWS Network Studio](app/aws_network/README.md)
 
-Design AWS networks with the Streamlit editor, FastAPI or CLI. Try four Sydney examples spanning VPC, hybrid connectivity, private access, load balancing, DNS, inspection and edge services. Preview and export run offline. Deployment is a separate local Terraform workflow with a saved plan and digest check.
+Design AWS networks with the Streamlit editor, FastAPI or CLI. Try five Sydney examples spanning VPC, hybrid connectivity, private access, load balancing, DNS, inspection and edge services. Preview and export run offline. Deployment is a separate local Terraform workflow with a saved plan and digest check.
 
 ```bash
 python -m app.aws_network preview private
@@ -191,3 +191,11 @@ To demonstrate these features without hardware, open **Cisco Discovery** in the
 Streamlit UI and click **Analyze demo snapshot**. It analyzes a synthetic IOS
 snapshot, displays interface metrics and findings, and exports a standalone
 HTML report. No SSH connection is opened.
+
+
+### Explicit Transit Gateway routing example
+
+Try the `tgw_policy` profile for an IPv4 VPC-to-Site-to-Site VPN design with
+separate TGW ingress route tables, explicit attachment association, VPC route
+propagation, a scoped static VPN route, and a more-specific blackhole route.
+See the [network engineering walkthrough](app/aws_network/README.md#explicit-transit-gateway-vpn-route-policy).

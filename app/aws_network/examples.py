@@ -47,3 +47,14 @@ EXAMPLES["edge"] = dict(
     core_network="core-network-0123456789abcdef0",
     client_vpn=dict(certificate=CERT, root_certificate=CERT, cidr="10.80.0.0/22"),
 )
+
+# Opt-in explicit routing: two ingress tables, controlled VPN prefix and deny subnet.
+EXAMPLES["tgw_policy"] = dict(
+    BASE,
+    name="pilotpolicy",
+    transit=True,
+    transit_policy="explicit_vpn",
+    vpn=dict(customer_ip="192.0.2.10", customer_asn=65001, remote="10.1.0.0/16"),
+    transit_blackholes=["10.1.128.0/17"],
+    flow_logs=True,
+)

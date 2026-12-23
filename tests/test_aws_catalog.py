@@ -17,6 +17,7 @@ BASELINES = {
     "dualstack": "5a5fecfa92701b36b34eb5a5a1e8b4c8f3cc7ffe4443f2dea3e310cf4ee1cf08",
     "hybrid": "1513a1aa2b6267793dfcc675acb98e2d10c1de5b49be1c8a8509f8775dd0643b",
     "edge": "ad6c8ffb5ea27f091306963999a565b4548958f067cf042a4b5485235a30ca99",
+    "tgw_policy": "bcb6483c8877ebadf20b432e7c0794e651d0167f7eed54c11245f1b0ccb777cc",
 }
 
 
@@ -41,7 +42,7 @@ def test_no_resource_churn(profile):
 def test_lookup():
     client = TestClient(app)
     assert client.get("/api/v1/aws/catalog").json() == catalog()
-    assert len(catalog()) == 54
+    assert len(catalog()) == 58
     assert markdown() == (ROOT / "RESOURCES.md").read_text()
     items = client.post("/api/v1/aws/inventory", json=EXAMPLES["hybrid"]).json()
     vpn = next(r for r in items if r["address"] == "aws_route.app_b_vpn")

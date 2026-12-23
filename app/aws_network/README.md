@@ -5,7 +5,7 @@ Design a regional AWS network in NetOpsPilot. The browser, FastAPI and CLI use t
 
 ## Locate a resource
 
-Open the [54-type resource index](RESOURCES.md) or select **AWS Network Studio → hybrid** and search for `aws_route.app_b_vpn`. The definition in [routing](networking/routing.py) writes the resource. The request in [VPN](networking/vpn.py) supplies the destination prefix and gateway. The explorer shows the generated block and exports filtered JSON. Links follow main, so use a matching checkout.
+Open the [58-type resource index](RESOURCES.md) or select **AWS Network Studio → hybrid** and search for `aws_route.app_b_vpn`. The definition in [routing](networking/routing.py) writes the resource. The request in [VPN](networking/vpn.py) supplies the destination prefix and gateway. The explorer shows the generated block and exports filtered JSON. Links follow main, so use a matching checkout.
 
 | Area | Source |
 |---|---|
@@ -39,7 +39,7 @@ The CLI checks STS caller identity and VPC ownership before continuing with pagi
 
 ### Maintaining the index
 
-Run `python -m app.aws_network.catalog > app/aws_network/RESOURCES.md` after moving a resource definition. Use CPython 3.12 for source tracing. Run `python -m pytest -q tests/test_aws_catalog.py tests/test_aws_network.py labs/test_portfolio.py`. Inspect address changes before updating the four configuration fingerprints. A renamed address can cause replacement.
+Run `python -m app.aws_network.catalog > app/aws_network/RESOURCES.md` after moving a resource definition. Use CPython 3.12 for source tracing. Run `python -m pytest -q tests/test_aws_catalog.py tests/test_aws_network.py labs/test_portfolio.py`. Inspect address changes before updating the configuration fingerprints. A renamed address can cause replacement.
 
 ## Try it locally
 
@@ -63,6 +63,7 @@ The local API exposes GET /api/v1/aws/examples and POST /api/v1/aws/preview. Use
 | dualstack | 51 | IPv6, app egress-only gateway, single NAT, NLB, PrivateLink service, interface endpoints and private DNS |
 | hybrid | 115 | Three AZs, zonal NAT and inspection, peering, TGW, RAM, VPN, DX association, Resolver, ALB, WAF, IPAM and flow logs |
 | edge | 47 | ACM-backed ALB, CloudFront, Global Accelerator, Client VPN, Cloud WAN attachment and VPC Lattice association |
+| tgw_policy | 39 | VPC and VPN with separate TGW ingress route tables, VPC propagation, explicit remote route and blackhole prefix |
 
 Counts describe generated Terraform resources. They do not estimate cost. Every sample uses a dummy account. Replace **all** example IDs, addresses, names, targets and certificates before planning. Check AZ availability, service support, quotas and IAM permissions in the selected region.
 
@@ -74,7 +75,7 @@ With firewall enabled, app default routes traverse a same-AZ inspection endpoint
 
 ### External dependencies
 
-- Peering assumes the same account and region. Configure the reverse route separately. TGW uses default association and propagation. RAM sharing is limited to the organisation.
+- Peering assumes the same account and region. Configure the reverse route separately. TGW uses default association and propagation unless the explicit VPN policy is selected. RAM sharing is limited to the organisation.
 - Site-to-Site VPN requires a public customer gateway and BGP. Configure both customer tunnels separately. DX attaches an existing compatible gateway. Provide circuits, VIFs and return routing externally. Cloud WAN requires an existing core network and attachment policy. Add segment routes separately.
 - Resolver forwarding requires reachable DNS targets. Private zone aliases use app plus the zone name. Gateway endpoints attach to app tables only. Verify service availability for each selected interface endpoint.
 - ALB and NLB listen internally on 80 or on 443 with a regional ACM certificate. Backends listen on 8080 without TLS. Provide healthy targets. PrivateLink service connection requests require acceptance and separate consumer permissions.
@@ -101,7 +102,7 @@ Use `python -m app.aws_network drift network.json --workdir "$HOME/pilot-sydney"
 
 ## Tests and boundaries
 
-Run `python -m pytest -q tests/test_aws_network.py labs/test_portfolio.py` with root requirements. The provider workflow validates all four profiles without cloud credentials. Unit tests use simulated execution for apply. No test certifies real AWS reachability. For unsupported resource types, export into a separately managed Terraform root, compose reviewed modules there and use its own lifecycle. The built-in CLI refuses additional Terraform files. Do not mix state owners.
+Run `python -m pytest -q tests/test_aws_network.py labs/test_portfolio.py` with root requirements. The provider workflow validates all bundled profiles without cloud credentials. Unit tests use simulated execution for apply. No test certifies real AWS reachability. For unsupported resource types, export into a separately managed Terraform root, compose reviewed modules there and use its own lifecycle. The built-in CLI refuses additional Terraform files. Do not mix state owners.
 
 
 ## Offline dependency topology and VPC route diagnostics
@@ -141,3 +142,49 @@ REST endpoints (POST with a NetworkSpec JSON body):
 These features require no credentials, never contact AWS, and do not modify the
 Terraform configuration or state. Validate actual routing and policy with
 authorized AWS diagnostics before production use.
+
+
+## Explicit Transit Gateway VPN route policy
+
+The new `tgw_policy` design (39 generated resources) is a separate greenfield
+IPv4 lab profile. Set `transit_policy: "explicit_vpn"` with `transit: true` and a
+VPN definition to opt in. The compiler disables automatic default table
+association and propagation, then explicitly configures two ingress tables:
+
+| Ingress attachment | Associated table | Configured routes |
+| --- | --- | --- |
+| VPC | workload | static VPN remote prefix; optional more-specific blackholes |
+| Site-to-Site VPN | onprem | VPC CIDR via explicit VPC propagation |
+
+Unlike the original hybrid example, the workload table does not import arbitrary
+BGP-learned VPN prefixes. The static route references the VPN's actual TGW
+attachment ID, not the VPN connection ID. In the sample, `10.1.0.0/16` targets
+the VPN and the narrower `10.1.128.0/17` is blackholed. More-specific matches
+win among the generated routes. Keys for blackholes are stable per CIDR; avoid
+changing them on an existing deployed stack without reviewing the plan.
+
+```bash
+python -m app.aws_network preview tgw_policy
+python -m app.aws_network inventory tgw_policy
+python -m app.aws_network topology tgw_policy --dot
+python -m app.aws_network validate tgw_policy --workdir /tmp/netops-tgw-policy
+```
+
+In Streamlit, select **AWS Network Studio → tgw_policy**, then expand
+**Transit Gateway route policy** to inspect associations, propagation and static
+route blocks. The VPC-only route diagnostic still stops at the TGW next hop;
+it does not simulate TGW forwarding.
+
+This is **workload-side routing policy, not a stateful firewall or bidirectional
+security boundary**. The on-premises table advertises the VPC CIDR; remote-origin
+traffic is not filtered by the workload table. Confirm BGP/tunnel state, actual
+route tables, return routes, security groups and NACLs before use. No VPN or
+cloud resource is created by preview or validation. The opt-in policy currently
+rejects IPv6, RAM sharing and Direct Connect, and overlapping/out-of-scope
+blackholes. Existing profiles retain their prior configuration fingerprints.
+Turning off default association/propagation on a deployed TGW can interrupt
+connectivity; use a new lab, not a live stack.
+
+Provider references: [TGW route](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ec2_transit_gateway_route),
+[VPN attachment attribute](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpn_connection),
+[AWS TGW routing concepts](https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html).

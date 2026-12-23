@@ -64,7 +64,7 @@ def markdown():
     lines = [
         "# AWS resource index",
         "",
-        "Generated from all four designs. Each number counts generated instances. A zero means the example skips this type. Source links follow main. For a specific route or security group, use the Studio filter or run `python -m app.aws_network inventory hybrid` to find the requesting feature.",
+        "Generated from all bundled designs. Each number counts generated instances. A zero means the example skips this type. Source links follow main. For a specific route or security group, use the Studio filter or run `python -m app.aws_network inventory hybrid` to find the requesting feature.",
         "",
         "| Terraform type | Definition | " + " | ".join(EXAMPLES) + " |",
         "|---|---|" + "---:|" * len(EXAMPLES),

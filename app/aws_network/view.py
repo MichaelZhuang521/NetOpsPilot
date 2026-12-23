@@ -81,6 +81,16 @@ def render():
                 st.json(lookup(spec, source, destination))
             except ValueError as error:
                 st.warning(str(error))
+    if spec.transit_policy == "explicit_vpn":
+        with st.expander("Transit Gateway route policy · TGW 路由策略"):
+            st.caption("Separate ingress tables; workload-side prefix and blackhole policy only. No live BGP or packet verification.")
+            for resource_type in (
+                "aws_ec2_transit_gateway_route_table_association",
+                "aws_ec2_transit_gateway_route_table_propagation",
+                "aws_ec2_transit_gateway_route",
+            ):
+                st.markdown(f"**{resource_type}**")
+                st.json(resources[resource_type])
     st.subheader("Resource explorer · 资源定位")
     rows = inventory(spec)
     query = (

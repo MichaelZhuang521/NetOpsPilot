@@ -22,6 +22,8 @@ NETWORK_TYPES = frozenset({
     "aws_egress_only_internet_gateway", "aws_route_table",
     "aws_route_table_association", "aws_route", "aws_nat_gateway",
     "aws_vpc_endpoint", "aws_ec2_transit_gateway",
+    "aws_ec2_transit_gateway_route_table", "aws_ec2_transit_gateway_route_table_association",
+    "aws_ec2_transit_gateway_route_table_propagation", "aws_ec2_transit_gateway_route",
     "aws_ec2_transit_gateway_vpc_attachment", "aws_vpc_peering_connection",
     "aws_customer_gateway", "aws_vpn_connection", "aws_dx_gateway_association",
     "aws_networkfirewall_firewall", "aws_ec2_client_vpn_endpoint",

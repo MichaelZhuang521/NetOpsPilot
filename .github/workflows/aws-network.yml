@@ -24,6 +24,7 @@ jobs:
       - name: Validate all sample profiles without AWS credentials
         run: |
           set -eu
-          for profile in private dualstack hybrid edge; do
+          profiles=$(python -c "from app.aws_network.examples import EXAMPLES; print(' '.join(EXAMPLES))")
+          for profile in $profiles; do
             python -m app.aws_network validate "$profile" --workdir "$RUNNER_TEMP/netopspilot"
           done
