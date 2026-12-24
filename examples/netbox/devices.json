@@ -1,0 +1,13 @@
+{
+  "count": 6,
+  "next": null,
+  "previous": null,
+  "results": [
+    {"id": 101, "name": "demo-syd-access-01", "site": {"slug": "sydney"}, "status": {"value": "active"}, "platform": {"slug": "cisco-ios"}, "primary_ip4": {"address": "192.0.2.10/24"}},
+    {"id": 102, "name": "demo-syd-core-01", "site": {"slug": "sydney"}, "status": {"value": "active"}, "platform": {"slug": "cisco-ios-xe"}, "primary_ip4": {"address": "192.0.2.11/24"}},
+    {"id": 103, "name": "demo-syd-spare-01", "site": {"slug": "sydney"}, "status": {"value": "offline"}, "platform": {"slug": "cisco-ios"}, "primary_ip4": {"address": "192.0.2.12/24"}},
+    {"id": 104, "name": "demo-syd-firewall-01", "site": {"slug": "sydney"}, "status": {"value": "active"}, "platform": {"slug": "pan-os"}, "primary_ip4": {"address": "192.0.2.13/24"}},
+    {"id": 105, "name": "demo-mel-access-01", "site": {"slug": "melbourne"}, "status": {"value": "active"}, "platform": {"slug": "cisco-ios"}, "primary_ip4": {"address": "198.51.100.10/24"}},
+    {"id": 106, "name": "demo-syd-new-01", "site": {"slug": "sydney"}, "status": {"value": "active"}, "platform": {"slug": "cisco-ios"}, "primary_ip4": null}
+  ]
+}

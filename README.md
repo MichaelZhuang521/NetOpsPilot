@@ -199,3 +199,21 @@ Try the `tgw_policy` profile for an IPv4 VPC-to-Site-to-Site VPN design with
 separate TGW ingress route tables, explicit attachment association, VPC route
 propagation, a scoped static VPN route, and a more-specific blackhole route.
 See the [network engineering walkthrough](app/aws_network/README.md#explicit-transit-gateway-vpn-route-policy).
+
+## NetBox to Ansible offline inventory lab
+
+Convert a complete synthetic NetBox device API snapshot into a deterministic
+static Ansible inventory. Scope the preview to one site; include active
+Cisco IOS/IOS-XE devices with a valid primary IPv4 address, and report why
+all other records were excluded.
+
+```bash
+python -m app.services.netbox_inventory --snapshot examples/netbox/devices.json --site sydney
+python -m app.services.netbox_inventory --snapshot examples/netbox/devices.json --site sydney --inventory-only > /tmp/netbox-preview.json
+ansible-inventory -i /tmp/netbox-preview.json --list
+```
+
+The example produces two eligible hosts, including `demo-syd-access-01` from
+the Cisco offline health snapshot; four records are skipped. In Streamlit,
+select **NetBox Inventory** and **Build inventory preview** to review and
+download the same inventory. See [engineering walkthrough](docs/engineering/NETBOX-ANSIBLE-LAB.md).

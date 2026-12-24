@@ -5,10 +5,10 @@ st.set_page_config(page_title="NetOpsPilot",page_icon="🌐",layout="wide")
 st.title("🌐 NetOpsPilot")
 st.caption("Enterprise Network Automation & Migration Platform")
 API=st.sidebar.text_input("API URL", "http://localhost:8000")
-page=st.sidebar.radio("Module",["Overview","AWS Network Studio","CMDB 配置巡检","Cisco Discovery","ASA → Palo Alto Migration","Configuration Provisioning"])
+page=st.sidebar.radio("Module",["Overview","AWS Network Studio","CMDB 配置巡检","NetBox Inventory","Cisco Discovery","ASA → Palo Alto Migration","Configuration Provisioning"])
 if page=="Overview":
     st.subheader("Automation control center")
-    a,b,c=st.columns(3); a.metric("Core modules","5"); b.metric("Automation engine","Netmiko + Ansible"); c.metric("Write mode","Disabled by default")
+    a,b,c=st.columns(3); a.metric("Core modules","6"); b.metric("Automation engine","Netmiko + Ansible"); c.metric("Write mode","Disabled by default")
     st.info("Start with sample configs and lab devices. Production changes require explicit approval and ALLOW_DEVICE_WRITES=true.")
     st.markdown("**Platform flow:** Inventory → Discovery → Analysis → Migration / Provisioning → Audit")
 elif page=="AWS Network Studio":
@@ -27,6 +27,32 @@ elif page=="CMDB 配置巡检":
         sys.path.insert(0, root)
     from pilot.view import render
     render()
+elif page=="NetBox Inventory":
+    import json
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from app.services.netbox_inventory import preview_inventory
+
+    st.subheader("NetBox → Ansible inventory preview")
+    st.caption("Offline only. Use synthetic or sanitized data. No NetBox or device connection is made.")
+    site = st.text_input("NetBox site slug", "sydney")
+    sample = (root / "examples/netbox/devices.json").read_text()
+    raw = st.text_area("Complete device snapshot JSON", sample, height=300)
+    if st.button("Build inventory preview"):
+        try:
+            if len(raw.encode("utf-8")) > 10_000_000:
+                raise ValueError("Snapshot exceeds 10 MB preview limit")
+            report = preview_inventory(json.loads(raw), site)
+            st.metric("Eligible devices", report["included"])
+            st.json(report["skipped"])
+            st.json(report["inventory"])
+            st.download_button("Download static Ansible inventory", json.dumps(report["inventory"], indent=2),
+                               "netbox-inventory.json", "application/json")
+        except ValueError as error:
+            st.error(str(error))
 elif page=="Cisco Discovery":
     st.subheader("Cisco device discovery")
     import json
