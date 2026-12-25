@@ -1,0 +1,1 @@
+{"aws_vpc.main": "vpc-00000001", "aws_subnet.app_a": "subnet-00000001", "aws_route_table.app_a": "rtb-00000001"}

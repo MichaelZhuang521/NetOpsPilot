@@ -11,6 +11,7 @@ from pathlib import Path
 from .catalog import catalog, inventory
 from .compiler import build
 from .discovery import compare, discover
+from .import_review import review_imports, load_review_json
 from .examples import EXAMPLES
 from .model import NetworkSpec
 from .topology import topology, route_table, lookup, to_dot
@@ -94,6 +95,7 @@ def main():
             "catalog",
             "compare",
             "discover",
+            "import-review",
             "example",
             "preview",
             "export",
@@ -104,6 +106,8 @@ def main():
         ],
     )
     p.add_argument("--vpc-id")
+    p.add_argument("--discovery", help="Local discovery snapshot JSON")
+    p.add_argument("--mapping", help="Explicit address-to-ID mapping JSON")
     p.add_argument("--dot", action="store_true", help="Export topology as Graphviz DOT")
     p.add_argument("--subnet", help="Source subnet key for route lookup")
     p.add_argument("--destination", help="Destination IP for route lookup")
@@ -129,6 +133,12 @@ def main():
         if not args.vpc_id:
             p.error("Supply --vpc-id")
         print(json.dumps(discover(spec, args.vpc_id), indent=2))
+        return
+    if args.mode == "import-review":
+        if not args.discovery or not args.state or not args.mapping:
+            p.error("Supply --discovery, --state and --mapping local JSON files")
+        print(json.dumps(review_imports(spec, load_review_json(args.discovery),
+                                       load_review_json(args.state), load_review_json(args.mapping)), indent=2))
         return
     if args.mode == "topology":
         graph = topology(spec)

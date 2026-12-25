@@ -217,3 +217,12 @@ The example produces two eligible hosts, including `demo-syd-access-01` from
 the Cisco offline health snapshot; four records are skipped. In Streamlit,
 select **NetBox Inventory** and **Build inventory preview** to review and
 download the same inventory. See [engineering walkthrough](docs/engineering/NETBOX-ANSIBLE-LAB.md).
+
+### Offline AWS existing-resource import review
+
+Before considering Terraform adoption, use the new local-only `import-review`
+mode to check explicit address-to-ID mappings against a scoped discovery
+snapshot and existing state. It detects duplicate/managed IDs, scope mismatches,
+unsupported resources and outstanding addresses. See the
+[import review lab](app/aws_network/README.md#existing-vpc-import-review-offline-no-state-writes)
+for synthetic fixtures and limitations; no import or state change is executed.

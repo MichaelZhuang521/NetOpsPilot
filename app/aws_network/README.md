@@ -188,3 +188,47 @@ connectivity; use a new lab, not a live stack.
 Provider references: [TGW route](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ec2_transit_gateway_route),
 [VPN attachment attribute](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpn_connection),
 [AWS TGW routing concepts](https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html).
+
+## Existing VPC import review (offline, no state writes)
+
+Use `import-review` to prepare an explicit, non-executable review manifest
+before adopting existing VPC resources into Terraform. It does **not** import,
+generate import commands/blocks, connect to AWS or modify Terraform state.
+
+Three sanitized local inputs are required:
+
+1. Discovery JSON from the read-only discovery CLI, including account, region,
+   VPC and all eight resource categories.
+2. A complete local `terraform show -json` state snapshot (not a plan); protect
+   this file and never upload it to the API or commit it.
+3. An explicit JSON object mapping compiled resource addresses to discovered
+   resource IDs. The operator chooses these associations; names are never
+   treated as proof of identity.
+
+Reproduce with the bundled **synthetic** fixtures (dummy account/IDs and empty
+state):
+
+```bash
+python -m app.aws_network import-review private \
+  --discovery examples/aws_import/discovery.json \
+  --state examples/aws_import/state.json \
+  --mapping examples/aws_import/mapping.json
+```
+
+The manifest has three candidates in the sample, reports already-managed
+addresses, outstanding supported addresses, unsupported addresses and counts
+of discovered IDs not assigned. It includes the compiled configuration digest.
+Scope mismatches, missing discovery categories, wrong ID types, duplicates,
+unknown addresses, already-managed addresses/IDs (including nested modules),
+and mappings without an existing or mapped VPC are rejected.
+
+Supported single-ID resource types: VPC, subnet, route table, network ACL,
+security group, internet gateway, NAT gateway and VPC endpoint. This is
+not a complete import orchestrator: composite IDs, route table associations,
+routes, security group rules and advanced resources are not handled yet.
+An ID returned by discovery is not proof of ownership, freshness or matching
+resource attributes. Even a valid review does not show whether Terraform would
+replace, create, or modify other objects. Perform separate inventory/attribute
+verification, secure state backup, independent review and a full plan against
+a separately managed Terraform root before any import or apply. The built-in
+deployment workflow does not consume this manifest.
