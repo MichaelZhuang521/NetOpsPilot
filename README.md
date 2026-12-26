@@ -226,3 +226,14 @@ snapshot and existing state. It detects duplicate/managed IDs, scope mismatches,
 unsupported resources and outstanding addresses. See the
 [import review lab](app/aws_network/README.md#existing-vpc-import-review-offline-no-state-writes)
 for synthetic fixtures and limitations; no import or state change is executed.
+
+### AWS VPC configuration review
+
+Compare explicitly mapped VPC and subnet settings to a sanitized offline
+attribute snapshot. The synthetic example highlights an unexpected public
+IPv4 assignment setting and an unknown DNS flag, without accessing AWS.
+See the [configuration review lab](app/aws_network/README.md#existing-vpc-configuration-review-offline).
+
+```bash
+python -m app.aws_network config-review private --discovery examples/aws_import/discovery.json --attributes examples/aws_import/attributes.json --mapping examples/aws_import/mapping.json
+```

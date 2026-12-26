@@ -232,3 +232,46 @@ replace, create, or modify other objects. Perform separate inventory/attribute
 verification, secure state backup, independent review and a full plan against
 a separately managed Terraform root before any import or apply. The built-in
 deployment workflow does not consume this manifest.
+
+## Existing VPC configuration review (offline)
+
+After identifying candidate resource IDs, compare explicit design attributes
+against a **sanitized, operator-normalized** snapshot. This is a separate
+read-only check, not a Terraform refresh/plan or automatic import approval.
+
+```bash
+python -m app.aws_network config-review private \
+  --discovery examples/aws_import/discovery.json \
+  --attributes examples/aws_import/attributes.json \
+  --mapping examples/aws_import/mapping.json
+```
+
+The sample reports four matches, one difference (public IPv4 assignment
+enabled on the observed app subnet, disabled in the design), and one unknown
+(VPC DNS hostnames not observed). Unmapped discovered subnets, unmapped
+design addresses and mapped but unsupported resource types are listed separately.
+
+The local snapshot format is version 1: `account`, `region`, `vpc`, and a
+`resources` object with `aws_vpc` and `aws_subnet` arrays. Include one record
+per ID in the corresponding discovery categories (even when attributes are
+unknown). Each record contains `id`, `owner_id`, `vpc_id` and the following
+allowlisted fields:
+
+| Resource | Normalized field | Evidence source (operator-collected) |
+|---|---|---|
+| VPC | `cidr_block` | EC2 DescribeVpcs CidrBlock |
+| VPC | `enable_dns_support`, `enable_dns_hostnames` | Separate DescribeVpcAttribute calls |
+| Subnet | `cidr_block`, `availability_zone` | DescribeSubnets CidrBlock, AvailabilityZone |
+| Subnet | `map_public_ip_on_launch`, `assign_ipv6_address_on_creation` | DescribeSubnets MapPublicIpOnLaunch, AssignIpv6AddressOnCreation |
+
+Use standard regional AZ names from the same account (not cross-account AZ
+IDs or Local Zones), canonical IPv4 CIDRs, and JSON booleans. Missing or
+null fields mean UNKNOWN, never a default. IPv6 assignment is compared only
+when explicitly set by the compiler; allocated IPv6 CIDRs are not evaluated.
+The existing discovery CLI returns IDs only; the attribute snapshot is not
+automatically collected. The same explicit mapping used by import review
+can be reused; all mapped IDs must belong to the right discovery category.
+A valid review is never an assertion of ownership, freshness, reachability,
+state consistency, security or suitability for import. Secondary CIDRs,
+routes, tags, security policies and replacement behavior are outside scope.
+Do not commit real snapshots; this CLI never contacts AWS or modifies state.
