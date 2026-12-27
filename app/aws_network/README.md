@@ -275,3 +275,57 @@ A valid review is never an assertion of ownership, freshness, reachability,
 state consistency, security or suitability for import. Secondary CIDRs,
 routes, tags, security policies and replacement behavior are outside scope.
 Do not commit real snapshots; this CLI never contacts AWS or modifies state.
+
+## Existing VPC route table review (offline)
+
+Use the independent `route-review` CLI to compare the compiled VPC IPv4
+routing intent with an operator-normalized route table snapshot. This is
+a configuration review, not a packet trace or a Terraform plan.
+
+```bash
+python -m app.aws_network route-review private \
+  --discovery examples/aws_routes/discovery.json \
+  --route-snapshot examples/aws_routes/route_snapshot.json \
+  --mapping examples/aws_routes/mapping.json
+```
+
+The bundled synthetic incident demonstrates three independent issues:
+
+- The edge subnet's intended default route to the mapped internet gateway
+  is marked **BLACKHOLE** in the observed table.
+- The application subnet lacks its explicit association, so its effective
+  table falls back to the VPC main table instead of the intended app table.
+- The app table contains an unexpected static default route. A propagated
+  route is reported separately; its policy is not evaluated.
+
+The local snapshot is schema version 1 with `coverage: "complete_ipv4"`,
+account, region, VPC and `route_tables`. Include every discovered route table,
+exactly one marked `main: true`, and the complete set of active **explicit
+subnet** associations per table. The normalized records contain `id`,
+`owner_id`, `vpc_id`, `main`, `explicit_subnet_ids` and `routes`. The latter
+is the complete list of IPv4 CIDR routes (not IPv6 or prefix-list routes).
+The operator must verify completeness, stable associations and consistent
+collection scope. Do not represent a partial capture as complete.
+
+Normalize from `DescribeRouteTables`: use `RouteTableId`, `OwnerId`,
+`VpcId`, `Associations` (the main flag and explicit subnet IDs), and
+`Routes`. For each IPv4 CIDR route, capture canonical `DestinationCidrBlock`
+as `destination`, `State` as `state` (active/blackhole), and `Origin` as
+`origin` (CreateRoute = static; CreateRouteTable = local;
+EnableVgwRoutePropagation = propagated). Record the actual next-hop ID or
+the literal local as `target`; use null for unavailable/unsupported IDs.
+This command does not make those AWS API calls. The ID-only discovery CLI
+does not capture route attributes.
+
+Statuses: MATCH, DIFFERENT (target or origin), MISSING, BLACKHOLE,
+UNKNOWN (missing target identity or unresolved intended expression) and
+UNEXPECTED (extra static IPv4 route). Additional local/propagated routes,
+unmapped tables and subnets, and association mismatches are separate
+report sections. A matching destination alone is not a match; no target
+identity is inferred from tags or names. Route expressions such as a
+firewall endpoint, unassigned NAT or TGW IDs remain unknown. An implicit
+main-table fallback is not an explicit association even when its table
+matches. Only mapped tables are compared, and the review never approves
+a change. IPv6, prefix-list routes, gateway associations, secondary local
+CIDR policy, TGW forwarding, routing protocols, SGs, NACLs and end-to-end
+connectivity are outside scope. Protect real snapshots and do not commit them.

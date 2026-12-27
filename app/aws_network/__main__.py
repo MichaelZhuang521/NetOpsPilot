@@ -12,6 +12,7 @@ from .catalog import catalog, inventory
 from .compiler import build
 from .discovery import compare, discover
 from .config_review import review_configuration
+from .route_review import review_routes
 from .import_review import review_imports, load_review_json
 from .examples import EXAMPLES
 from .model import NetworkSpec
@@ -98,6 +99,7 @@ def main():
             "discover",
             "import-review",
             "config-review",
+            "route-review",
             "example",
             "preview",
             "export",
@@ -109,6 +111,7 @@ def main():
     )
     p.add_argument("--vpc-id")
     p.add_argument("--discovery", help="Local discovery snapshot JSON")
+    p.add_argument("--route-snapshot", help="Local normalized IPv4 route table snapshot JSON")
     p.add_argument("--attributes", help="Local normalized VPC/subnet attribute snapshot JSON")
     p.add_argument("--mapping", help="Explicit address-to-ID mapping JSON")
     p.add_argument("--dot", action="store_true", help="Export topology as Graphviz DOT")
@@ -136,6 +139,13 @@ def main():
         if not args.vpc_id:
             p.error("Supply --vpc-id")
         print(json.dumps(discover(spec, args.vpc_id), indent=2))
+        return
+    if args.mode == "route-review":
+        if not args.discovery or not args.route_snapshot or not args.mapping:
+            p.error("Supply --discovery, --route-snapshot and --mapping local JSON files")
+        print(json.dumps(review_routes(
+            spec, load_review_json(args.discovery), load_review_json(args.route_snapshot),
+            load_review_json(args.mapping)), indent=2))
         return
     if args.mode == "config-review":
         if not args.discovery or not args.attributes or not args.mapping:

@@ -237,3 +237,14 @@ See the [configuration review lab](app/aws_network/README.md#existing-vpc-config
 ```bash
 python -m app.aws_network config-review private --discovery examples/aws_import/discovery.json --attributes examples/aws_import/attributes.json --mapping examples/aws_import/mapping.json
 ```
+
+### AWS VPC route table review
+
+Reproduce a synthetic incident with a blackhole default route, missing
+explicit subnet association and unexpected static route. Review the
+observed IPv4 configuration without connecting to AWS or applying changes.
+See the [route table review lab](app/aws_network/README.md#existing-vpc-route-table-review-offline).
+
+```bash
+python -m app.aws_network route-review private --discovery examples/aws_routes/discovery.json --route-snapshot examples/aws_routes/route_snapshot.json --mapping examples/aws_routes/mapping.json
+```
