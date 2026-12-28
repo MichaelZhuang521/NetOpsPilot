@@ -1,0 +1,15 @@
+{
+  "account": "000000000000",
+  "region": "ap-southeast-2",
+  "vpc": "vpc-00000001",
+  "resources": {
+    "aws_vpc": ["vpc-00000001"],
+    "aws_subnet": [],
+    "aws_route_table": [],
+    "aws_network_acl": [],
+    "aws_security_group": ["sg-00000001", "sg-00000002", "sg-00000003"],
+    "aws_internet_gateway": [],
+    "aws_nat_gateway": [],
+    "aws_vpc_endpoint": []
+  }
+}

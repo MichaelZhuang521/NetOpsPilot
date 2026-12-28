@@ -329,3 +329,23 @@ matches. Only mapped tables are compared, and the review never approves
 a change. IPv6, prefix-list routes, gateway associations, secondary local
 CIDR policy, TGW forwarding, routing protocols, SGs, NACLs and end-to-end
 connectivity are outside scope. Protect real snapshots and do not commit them.
+
+## Offline security group rule review
+
+Compare the compiled group's IPv4 TCP/UDP policy tuples with an explicitly
+mapped local normalized snapshot (including observed all-protocol IPv4 rules).
+The hybrid incident fixture demonstrates a broader endpoint ingress rule and an
+extra all-protocol egress rule; load balancer backend CIDRs are expanded and
+compared individually.
+
+```bash
+python -m app.aws_network sg-review hybrid --discovery examples/aws_security_groups/discovery.json --sg-snapshot examples/aws_security_groups/sg_snapshot.json --mapping examples/aws_security_groups/mapping.json
+```
+
+See [the schema and incident walkthrough](../../examples/aws_security_groups/README.md).
+Each finding is MATCH, MISSING or UNEXPECTED. A broader extra carries references to
+the intended tuples it fully contains, and 0.0.0.0/0 tuples are flagged.
+Unmapped groups and explicit out-of-scope rule counts remain visible. This is an
+exact tuple review, not a proof of equivalent policy or effective exposure.
+No AWS calls, Terraform state, plan or changes; IPv6, ICMP, prefix lists, group
+references and actual group attachments are outside the comparison.

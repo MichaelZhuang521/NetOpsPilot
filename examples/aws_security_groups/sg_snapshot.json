@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "coverage": "complete_ipv4_tcp_udp_all",
+  "account": "000000000000",
+  "region": "ap-southeast-2",
+  "vpc": "vpc-00000001",
+  "security_groups": [
+    {
+      "id": "sg-00000001",
+      "owner_id": "000000000000",
+      "vpc_id": "vpc-00000001",
+      "rules": [
+        {"direction": "ingress", "protocol": "tcp", "from_port": 443, "to_port": 443, "cidr": "0.0.0.0/0"},
+        {"direction": "egress", "protocol": "all", "from_port": null, "to_port": null, "cidr": "0.0.0.0/0"}
+      ],
+      "out_of_scope_rule_count": 1
+    },
+    {
+      "id": "sg-00000002",
+      "owner_id": "000000000000",
+      "vpc_id": "vpc-00000001",
+      "rules": [
+        {"direction": "ingress", "protocol": "tcp", "from_port": 80, "to_port": 80, "cidr": "10.50.0.0/16"},
+        {"direction": "egress", "protocol": "tcp", "from_port": 8080, "to_port": 8080, "cidr": "10.50.4.0/24"},
+        {"direction": "egress", "protocol": "tcp", "from_port": 8080, "to_port": 8080, "cidr": "10.50.5.0/24"},
+        {"direction": "egress", "protocol": "tcp", "from_port": 8080, "to_port": 8080, "cidr": "10.50.6.0/24"}
+      ],
+      "out_of_scope_rule_count": 0
+    },
+    {
+      "id": "sg-00000003",
+      "owner_id": "000000000000",
+      "vpc_id": "vpc-00000001",
+      "rules": [],
+      "out_of_scope_rule_count": 0
+    }
+  ]
+}

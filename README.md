@@ -248,3 +248,18 @@ See the [route table review lab](app/aws_network/README.md#existing-vpc-route-ta
 ```bash
 python -m app.aws_network route-review private --discovery examples/aws_routes/discovery.json --route-snapshot examples/aws_routes/route_snapshot.json --mapping examples/aws_routes/mapping.json
 ```
+
+### Offline AWS security group policy review
+
+Compare explicitly mapped IPv4 TCP/UDP and observed all-protocol rule tuples
+against a synthetic normalized snapshot. Detect exact missing and unexpected
+rules, extras that cover intended tuples, and public IPv4 source/destination
+CIDRs without contacting AWS.
+
+```bash
+python -m app.aws_network sg-review hybrid --discovery examples/aws_security_groups/discovery.json --sg-snapshot examples/aws_security_groups/sg_snapshot.json --mapping examples/aws_security_groups/mapping.json
+```
+
+See [the synthetic incident walkthrough](examples/aws_security_groups/README.md)
+for scope, schema, expected results and limitations. Exact tuple matching is
+not semantic access equivalence or proof of reachability.

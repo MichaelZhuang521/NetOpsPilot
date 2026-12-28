@@ -1,0 +1,5 @@
+{
+  "aws_vpc.main": "vpc-00000001",
+  "aws_security_group.https": "sg-00000001",
+  "aws_security_group.lb": "sg-00000002"
+}
