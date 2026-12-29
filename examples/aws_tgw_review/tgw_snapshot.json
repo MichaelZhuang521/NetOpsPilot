@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "coverage": "complete_ipv4",
+  "account": "000000000000",
+  "region": "ap-southeast-2",
+  "transit_gateway_id": "tgw-00000001",
+  "default_association": false,
+  "default_propagation": true,
+  "attachments": [
+    {"id": "tgw-attach-00000001", "transit_gateway_id": "tgw-00000001",
+      "kind": "vpc", "associated_table_id": "tgw-rtb-00000001"},
+    {"id": "tgw-attach-00000002", "transit_gateway_id": "tgw-00000001",
+      "kind": "vpn", "associated_table_id": "tgw-rtb-00000001"}
+  ],
+  "route_tables": [
+    {"id": "tgw-rtb-00000001", "transit_gateway_id": "tgw-00000001",
+      "propagating_attachment_ids": ["tgw-attach-00000002"],
+      "routes": [
+        {"destination": "10.1.0.0/16", "origin": "static", "state": "active",
+          "attachment_ids": ["tgw-attach-00000002"]},
+        {"destination": "10.1.128.0/17", "origin": "propagated", "state": "active",
+          "attachment_ids": ["tgw-attach-00000002"]},
+        {"destination": "10.2.0.0/16", "origin": "propagated", "state": "active",
+          "attachment_ids": ["tgw-attach-00000002"]}
+      ],
+      "out_of_scope_route_count": 0},
+    {"id": "tgw-rtb-00000002", "transit_gateway_id": "tgw-00000001",
+      "propagating_attachment_ids": [], "routes": [], "out_of_scope_route_count": 1}
+  ]
+}

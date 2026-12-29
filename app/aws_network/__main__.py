@@ -14,6 +14,7 @@ from .discovery import compare, discover
 from .config_review import review_configuration
 from .route_review import review_routes
 from .security_group_review import review_security_groups
+from .tgw_review import review_tgw_policy
 from .import_review import review_imports, load_review_json
 from .examples import EXAMPLES
 from .model import NetworkSpec
@@ -102,6 +103,7 @@ def main():
             "config-review",
             "route-review",
             "sg-review",
+            "tgw-review",
             "example",
             "preview",
             "export",
@@ -113,6 +115,7 @@ def main():
     )
     p.add_argument("--vpc-id")
     p.add_argument("--discovery", help="Local discovery snapshot JSON")
+    p.add_argument("--tgw-snapshot", help="Local normalized IPv4 transit gateway snapshot JSON")
     p.add_argument("--sg-snapshot", help="Local normalized IPv4 security group snapshot JSON")
     p.add_argument("--route-snapshot", help="Local normalized IPv4 route table snapshot JSON")
     p.add_argument("--attributes", help="Local normalized VPC/subnet attribute snapshot JSON")
@@ -142,6 +145,12 @@ def main():
         if not args.vpc_id:
             p.error("Supply --vpc-id")
         print(json.dumps(discover(spec, args.vpc_id), indent=2))
+        return
+    if args.mode == "tgw-review":
+        if not args.tgw_snapshot or not args.mapping:
+            p.error("Supply --tgw-snapshot and --mapping local JSON files")
+        print(json.dumps(review_tgw_policy(spec, load_review_json(args.tgw_snapshot),
+                                           load_review_json(args.mapping)), indent=2))
         return
     if args.mode == "sg-review":
         if not args.discovery or not args.sg_snapshot or not args.mapping:

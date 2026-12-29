@@ -263,3 +263,17 @@ python -m app.aws_network sg-review hybrid --discovery examples/aws_security_gro
 See [the synthetic incident walkthrough](examples/aws_security_groups/README.md)
 for scope, schema, expected results and limitations. Exact tuple matching is
 not semantic access equivalence or proof of reachability.
+
+### Offline explicit Transit Gateway policy review
+
+Compare explicitly mapped Transit Gateway attachment associations, route
+propagations, default settings and effective IPv4 route tuples against the
+explicit VPN design. The synthetic incident finds unintended VPN propagation
+and an active route replacing the intended blackhole.
+
+```bash
+python -m app.aws_network tgw-review tgw_policy --tgw-snapshot examples/aws_tgw_review/tgw_snapshot.json --mapping examples/aws_tgw_review/mapping.json
+```
+
+See [the normalization contract and incident walkthrough](examples/aws_tgw_review/README.md).
+No AWS calls or Terraform writes, and no claims of verified live reachability.

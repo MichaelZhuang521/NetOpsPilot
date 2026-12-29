@@ -349,3 +349,20 @@ Unmapped groups and explicit out-of-scope rule counts remain visible. This is an
 exact tuple review, not a proof of equivalent policy or effective exposure.
 No AWS calls, Terraform state, plan or changes; IPv6, ICMP, prefix lists, group
 references and actual group attachments are outside the comparison.
+
+## Offline explicit Transit Gateway route policy review
+
+Compare the `explicit_vpn` design against a normalized, explicitly mapped
+local TGW snapshot. The review checks default association and propagation flags,
+the VPC/VPN ingress table associations, propagation membership, and effective
+IPv4 CIDR route tuples including intentional blackholes. Unexpected attachments,
+tables and routes and explicit out-of-scope counts remain visible.
+
+```bash
+python -m app.aws_network tgw-review tgw_policy --tgw-snapshot examples/aws_tgw_review/tgw_snapshot.json --mapping examples/aws_tgw_review/mapping.json
+```
+
+See [the incident fixture and input contract](../../examples/aws_tgw_review/README.md).
+Only the explicit-VPN design is supported. This is an offline review of
+operator-normalized evidence, not API discovery, Terraform drift or a proof
+of bidirectional isolation. No changes or deletion commands are generated.

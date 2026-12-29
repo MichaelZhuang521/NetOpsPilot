@@ -1,0 +1,7 @@
+{
+  "aws_ec2_transit_gateway.main": "tgw-00000001",
+  "aws_ec2_transit_gateway_vpc_attachment.main": "tgw-attach-00000001",
+  "aws_vpn_connection.main.transit_gateway_attachment_id": "tgw-attach-00000002",
+  "aws_ec2_transit_gateway_route_table.workload": "tgw-rtb-00000001",
+  "aws_ec2_transit_gateway_route_table.onprem": "tgw-rtb-00000002"
+}
