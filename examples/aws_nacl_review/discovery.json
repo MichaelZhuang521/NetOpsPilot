@@ -1,0 +1,34 @@
+{
+  "account": "000000000000",
+  "region": "ap-southeast-2",
+  "vpc": "vpc-00000001",
+  "resources": {
+    "aws_vpc": [
+      "vpc-00000001"
+    ],
+    "aws_subnet": [
+      "subnet-00000001",
+      "subnet-00000002",
+      "subnet-00000003",
+      "subnet-00000004",
+      "subnet-00000005",
+      "subnet-00000006",
+      "subnet-00000007",
+      "subnet-00000008",
+      "subnet-00000009",
+      "subnet-0000000a",
+      "subnet-0000000b",
+      "subnet-0000000c"
+    ],
+    "aws_route_table": [],
+    "aws_network_acl": [
+      "acl-00000001",
+      "acl-00000002",
+      "acl-00000003"
+    ],
+    "aws_security_group": [],
+    "aws_internet_gateway": [],
+    "aws_nat_gateway": [],
+    "aws_vpc_endpoint": []
+  }
+}

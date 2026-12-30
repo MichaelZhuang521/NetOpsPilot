@@ -366,3 +366,21 @@ See [the incident fixture and input contract](../../examples/aws_tgw_review/READ
 Only the explicit-VPN design is supported. This is an offline review of
 operator-normalized evidence, not API discovery, Terraform drift or a proof
 of bidirectional isolation. No changes or deletion commands are generated.
+
+## Offline network ACL rule and subnet association review
+
+Use `nacl-review` to compare the compiler's custom ACL policy against explicitly
+mapped observed ACL IDs and normalized complete subnet membership. For each
+numbered rule slot the tool compares action, protocol, CIDR, and applicable
+ports or ICMP fields. It reports earlier observed rules containing a later
+rule's match set, mismatched associations, mistaken mapping to the default ACL,
+and unresolved AWS-assigned IPv6 prefixes as UNKNOWN rather than MATCH.
+
+```bash
+python -m app.aws_network nacl-review hybrid --discovery examples/aws_nacl_review/discovery.json --nacl-snapshot examples/aws_nacl_review/nacl_snapshot.json --mapping examples/aws_nacl_review/mapping.json
+```
+
+The [synthetic isolation incident](../../examples/aws_nacl_review/README.md)
+includes normalization requirements, expected results and limitations. The CLI
+uses only local input; API, Streamlit and Terraform generation are unchanged.
+No actual ACL policy, return path or end-to-end connectivity is verified.

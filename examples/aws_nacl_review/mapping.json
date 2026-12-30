@@ -1,0 +1,16 @@
+{
+  "aws_vpc.main": "vpc-00000001",
+  "aws_network_acl.main": "acl-00000002",
+  "aws_subnet.edge_a": "subnet-00000001",
+  "aws_subnet.edge_b": "subnet-00000002",
+  "aws_subnet.edge_c": "subnet-00000003",
+  "aws_subnet.app_a": "subnet-00000004",
+  "aws_subnet.app_b": "subnet-00000005",
+  "aws_subnet.app_c": "subnet-00000006",
+  "aws_subnet.data_a": "subnet-00000007",
+  "aws_subnet.data_b": "subnet-00000008",
+  "aws_subnet.data_c": "subnet-00000009",
+  "aws_subnet.inspect_a": "subnet-0000000a",
+  "aws_subnet.inspect_b": "subnet-0000000b",
+  "aws_subnet.inspect_c": "subnet-0000000c"
+}

@@ -277,3 +277,17 @@ python -m app.aws_network tgw-review tgw_policy --tgw-snapshot examples/aws_tgw_
 
 See [the normalization contract and incident walkthrough](examples/aws_tgw_review/README.md).
 No AWS calls or Terraform writes, and no claims of verified live reachability.
+
+### Offline network ACL isolation review
+
+Compare explicitly mapped custom ACL rule slots (IPv4/IPv6, ordered allow/deny)
+and subnet associations against a local normalized snapshot. Reproduce an
+unexpected early broad allow, a conflicting egress action and misplaced
+subnets without any AWS connection or Terraform writes.
+
+```bash
+python -m app.aws_network nacl-review hybrid --discovery examples/aws_nacl_review/discovery.json --nacl-snapshot examples/aws_nacl_review/nacl_snapshot.json --mapping examples/aws_nacl_review/mapping.json
+```
+
+See [the isolation incident and snapshot contract](examples/aws_nacl_review/README.md).
+Containment hints are not effective-policy or end-to-end access verification.
