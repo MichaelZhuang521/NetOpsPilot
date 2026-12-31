@@ -291,3 +291,16 @@ python -m app.aws_network nacl-review hybrid --discovery examples/aws_nacl_revie
 
 See [the isolation incident and snapshot contract](examples/aws_nacl_review/README.md).
 Containment hints are not effective-policy or end-to-end access verification.
+
+### Offline IOS/IOS-XE upgrade evidence review
+
+Compare pre/post normalized interface, global IPv4 route, BGP/OSPF adjacency,
+reported software version and five-minute CPU evidence. The synthetic incident
+shows a reached software target with four service regressions, producing a
+BLOCKED decision. No device access, upgrade or rollback automation.
+
+```bash
+python -m app.services.upgrade_review examples/cisco_upgrade/before.json examples/cisco_upgrade/after.json --expected-version 17.9.5
+```
+
+See [the upgrade incident and normalization contract](examples/cisco_upgrade/README.md).

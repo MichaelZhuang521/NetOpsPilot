@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "device": "demo-syd-core-01",
+  "platform": "cisco_xe",
+  "coverage": "complete_interfaces_ipv4_global_routes_bgp_ospf",
+  "captured_at": "2026-12-31T00:00:00+00:00",
+  "version": "17.6.5",
+  "cpu_5min_percent": 20,
+  "interfaces": [
+    {
+      "name": "Gi1/0/1",
+      "admin": "up",
+      "oper": "up"
+    },
+    {
+      "name": "Gi1/0/2",
+      "admin": "up",
+      "oper": "up"
+    },
+    {
+      "name": "Gi1/0/3",
+      "admin": "down",
+      "oper": "down"
+    }
+  ],
+  "ipv4_global_routes": [
+    "0.0.0.0/0",
+    "192.0.2.0/24",
+    "198.51.100.0/24"
+  ],
+  "adjacencies": [
+    {
+      "protocol": "bgp",
+      "peer": "192.0.2.1",
+      "interface": null,
+      "state": "established"
+    },
+    {
+      "protocol": "ospf",
+      "peer": "192.0.2.2",
+      "interface": "Gi1/0/2",
+      "state": "full"
+    }
+  ]
+}
