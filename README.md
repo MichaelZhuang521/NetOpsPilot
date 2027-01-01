@@ -304,3 +304,17 @@ python -m app.services.upgrade_review examples/cisco_upgrade/before.json example
 ```
 
 See [the upgrade incident and normalization contract](examples/cisco_upgrade/README.md).
+
+### Azure NIC effective route review (offline)
+
+Evaluate explicit IPv4 routing intent across complete policy prefixes against
+normalized NIC effective-route evidence. The synthetic hub-and-spoke incident
+finds a more-specific peering route bypassing the expected appliance, an
+intentional drop and conflicting active route evidence. No Azure API or
+Terraform changes are performed.
+
+```bash
+python -m app.azure_network route-review --snapshot examples/azure_route_review/snapshot.json --policy examples/azure_route_review/policy.json
+```
+
+See [the Azure routing incident and normalized contract](examples/azure_route_review/README.md).
