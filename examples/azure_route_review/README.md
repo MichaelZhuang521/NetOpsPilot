@@ -53,3 +53,39 @@ do not commit operational snapshots.
 
 Technical reference: [Azure virtual network traffic routing](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview)
 and [Diagnose an Azure VM routing problem](https://learn.microsoft.com/en-us/troubleshoot/azure/virtual-network/diagnose-network-routing-problem).
+
+## Pre/post change evidence (offline)
+
+Use one explicit policy and two separately captured, normalized snapshots of
+the same NIC. In this synthetic case, a route owner removes a more-specific
+inspection bypass, but the post-change snapshot introduces a different
+more-specific route into the restricted drop segment. A conflicting route for
+the third requirement is also invalidated. The evidence is not a deployment
+plan and does not imply the real-world success of a change.
+
+```sh
+python -m app.azure_network route-change-review --before examples/azure_route_review/snapshot.json --after examples/azure_route_review/after.json --policy examples/azure_route_review/policy.json
+```
+
+Expected observations:
+
+* **branch-inspection**: 256 addresses DIFFERENT to MATCH (recovery evidence).
+* **restricted-segment**: 256 addresses MATCH to DIFFERENT (regression evidence).
+* **ambiguous-peer**: 65,536 addresses UNKNOWN to MATCH; the original conflict
+  no longer appears in active evidence.
+* Both before and after have one DIFFERENT requirement (net summary alone can
+  hide regressions). A regression must still be reviewed even when another
+  destination recovered.
+
+The nine transition cells count every address exactly once per requirement.
+Two CIDR partitions are intersected using interval boundaries, not sampled IPs,
+so a /0 is supported without enumerating hosts. Winning-route evidence changes
+are separately reported, even if the requirement status stays the same.
+Unchanged segments are omitted from the details, not the counts. Overlapping
+requirements are independent; do not sum them to a unique address total.
+Use the original route-review command for full before/after evidence.
+
+The report is always REVIEW_REQUIRED: it does not verify timestamps, capture
+completeness, bidirectional forwarding, NSG or firewall policy, NVA health,
+Azure routing exceptions or live application reachability. Do not use the
+result to automatically approve, deploy or roll back.

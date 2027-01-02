@@ -318,3 +318,14 @@ python -m app.azure_network route-review --snapshot examples/azure_route_review/
 ```
 
 See [the Azure routing incident and normalized contract](examples/azure_route_review/README.md).
+
+Compare normalized pre/post snapshots against the same route policy, retaining
+address-exact regressions even when overall summary counts hide them:
+
+```sh
+python -m app.azure_network route-change-review --before examples/azure_route_review/snapshot.json --after examples/azure_route_review/after.json --policy examples/azure_route_review/policy.json
+```
+
+This offline report includes a complete status-transition matrix, changed
+winning-route evidence, and a synthetic change/rollback-review example. It
+never approves deployment or calls Azure.

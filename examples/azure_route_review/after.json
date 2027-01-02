@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "subscription": "demo-subscription",
+  "resource_group": "demo-syd-rg",
+  "nic": "demo-spoke-nic",
+  "coverage": "complete_active_ipv4_routes_without_endpoint_exceptions",
+  "routes": [
+    {
+      "prefix": "0.0.0.0/0",
+      "source": "User",
+      "state": "Active",
+      "next_hop_type": "VirtualAppliance",
+      "next_hop_ip": "10.0.1.4"
+    },
+    {
+      "prefix": "0.0.0.0/0",
+      "source": "Default",
+      "state": "Invalid",
+      "next_hop_type": "Internet",
+      "next_hop_ip": null
+    },
+    {
+      "prefix": "10.2.0.0/16",
+      "source": "User",
+      "state": "Active",
+      "next_hop_type": "VirtualAppliance",
+      "next_hop_ip": "10.0.1.4"
+    },
+    {
+      "prefix": "10.2.40.0/24",
+      "source": "Default",
+      "state": "Invalid",
+      "next_hop_type": "VNetPeering",
+      "next_hop_ip": null
+    },
+    {
+      "prefix": "10.3.0.0/16",
+      "source": "User",
+      "state": "Active",
+      "next_hop_type": "None",
+      "next_hop_ip": null
+    },
+    {
+      "prefix": "10.4.0.0/16",
+      "source": "User",
+      "state": "Active",
+      "next_hop_type": "VirtualAppliance",
+      "next_hop_ip": "10.0.1.4"
+    },
+    {
+      "prefix": "10.4.0.0/16",
+      "source": "VirtualNetworkGateway",
+      "state": "Invalid",
+      "next_hop_type": "VirtualNetworkGateway",
+      "next_hop_ip": null
+    },
+    {
+      "prefix": "10.3.20.0/24",
+      "source": "Default",
+      "state": "Active",
+      "next_hop_type": "VNetPeering",
+      "next_hop_ip": null
+    }
+  ]
+}
